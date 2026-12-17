@@ -1,0 +1,38 @@
+name: Coleta de partidas
+
+on:
+  # Agendamento: a cada 2 horas (UTC). O GitHub pode atrasar alguns minutos.
+  schedule:
+    - cron: "0 */2 * * *"
+  # Botao "Run workflow" na aba Actions, para testar manualmente.
+  workflow_dispatch:
+
+# Nunca roda duas coletas ao mesmo tempo.
+concurrency:
+  group: collector
+  cancel-in-progress: false
+
+jobs:
+  coletar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Compilar
+        run: npm run build
+
+      - name: Coletar
+        run: npm start
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          EA_PLATFORM: common-gen5
