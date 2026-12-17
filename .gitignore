@@ -1,0 +1,19 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+
+# local env (NUNCA versionar: contem a service role do Supabase)
+.env
+.env.local
+
+# logs da coleta
+logs/
+*.log
+
+# OS
+.DS_Store
+
+# notas internas dos workflows
+.agents/
